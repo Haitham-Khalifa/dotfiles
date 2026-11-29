@@ -1,10 +1,16 @@
+/* ---- Palette ------------------------------------------------------ */
 @define-color highlight rgba(117, 241, 250, 1);
 @define-color dark-9 rgba(24, 24, 27, 1);
 @define-color dark-8 rgba(39, 39, 42, 1);
 @define-color dark-7 rgba(63, 63, 70, 1);
 @define-color dark-6 rgba(82, 82, 91, 1);
 @define-color dark-5 rgba(113, 113, 122, 1);
+@define-color alert rgba(227, 81, 73, 1); /* submap / urgent workspace */
+@define-color muted #6c7086; /* Do Not Disturb */
+@define-color urgent #f38ba8; /* unread while Do Not Disturb is on */
+@define-color playing #42ff9f; /* media widget */
 
+/* ---- Base --------------------------------------------------------- */
 * {
   /* `otf-font-awesome` is required to be installed for icons */
   font-family:
@@ -13,83 +19,21 @@
   font-size: 13px;
 }
 
-#custom-notification.notification {
-  color: @highlight; /* or match your workspace cyan */
-  font-weight: bold;
-}
-/* Do Not Disturb mode is active */
-#custom-notification.dnd-none,
-#custom-notification.dnd-notification {
-  color: #6c7086; /* dimmed/muted color */
-}
-
-/* Unread notifications while Do Not Disturb is ON */
-#custom-notification.dnd-notification {
-  color: #f38ba8; /* soft red/urgent tint */
-}
 window#waybar {
   background-color: @dark-9;
   color: white;
 }
-#window label {
-  color: @highlight;
-  margin: 5px 10px 5px 0px;
-  padding: 5px 8px;
-  font-size: 13px;
-}
 
-#language {
-  background: @dark-8;
-  color: @highlight;
-  padding: 0 10px;
-  margin: 0 5px;
-  border-radius: 4px;
-}
-
-/* Base text style */
-#backlight {
-  padding: 0 8px;
-  color: #ffffff;
-}
-
-/* Styling the slider track */
-#backlight-slider trough {
-  min-width: 60px; /* Length of the slider */
-  min-height: 7px; /* Thickness */
+tooltip {
+  background: @dark-9;
   border-radius: 5px;
-  background-color: rgba(255, 255, 255, 0.2);
-  margin: 0 5px;
 }
 
-/* Styling the filled part of the slider */
-#backlight-slider highlight {
-  border-radius: 5px;
-  background-color: @highlight;
+tooltip label {
+  color: white;
 }
 
-/*
-
-#keyboard-state {
-    padding: 0 5px;
-    margin: 0 5px;
-    border-radius: 4px;
-}
-
-
-#keyboard-state label.capslock {
-    background-color: transparent; 
-    color: @highlight;                              
-    padding: 0 10px;
-    border-radius: 4px;
-}
-
-
-#keyboard-state label.capslock.locked {
-    background-color: #e06c75;                   
-    color: #1e1e2e;                              
-    padding: 0 10px;
-    border-radius: 4px;
-}*/
+/* ---- Left: workspaces, language, window, media -------------------- */
 #workspaces button {
   padding: 3px;
   margin: 7px 0px 7px 7px;
@@ -104,19 +48,58 @@ window#waybar {
   font-weight: 700;
 }
 
+#workspaces button.urgent {
+  background: @alert;
+  color: black;
+}
+
+#language {
+  background: @dark-8;
+  color: @highlight;
+  padding: 0 10px;
+  margin: 0 5px;
+  border-radius: 4px;
+}
+
+#window label {
+  color: @highlight;
+  margin: 5px 10px 5px 0px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+#media {
+  color: @playing;
+  margin: 7px 0px 7px 7px;
+}
+
+#custom-media-animation,
+#custom-media-now-playing,
+#custom-media-time {
+  margin: 0 4px;
+}
+
+#custom-media-time {
+  color: white;
+  font-size: 11px;
+}
+
+/* ---- Center: clock ------------------------------------------------ */
 #clock {
   padding: 5px 8px;
   margin: 5px 10px 5px 10px;
 }
 
+/* ---- Pills: shared look ------------------------------------------- */
 #submap,
+#backlight,
+#custom-brightness-external,
+#volume,
 #battery,
 #bluetooth,
 #network,
 #cpu,
 #memory,
-#volume,
-#backlight,
 #custom-notification {
   border-radius: 8px;
   padding: 5px 8px;
@@ -124,12 +107,38 @@ window#waybar {
   margin: 5px 10px 5px 0px;
 }
 
-#submap,
-#workspaces button.urgent {
-  background: rgba(227, 81, 73, 1);
+#submap {
+  background: @alert;
   color: black;
 }
 
+/* ---- Brightness ----------------------------------------------------
+   #backlight                   -> LAPTOP screen   (laptop icon)
+   #custom-brightness-external  -> EXTERNAL monitor (monitor icon)
+   Both are pills; the icon and the tooltip tell them apart.          */
+#backlight,
+#custom-brightness-external {
+  color: white;
+}
+
+/* ---- Notifications ------------------------------------------------ */
+#custom-notification.notification {
+  color: @highlight;
+  font-weight: bold;
+}
+
+/* Do Not Disturb is on */
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification {
+  color: @muted;
+}
+
+/* Unread notifications while Do Not Disturb is on */
+#custom-notification.dnd-notification {
+  color: @urgent;
+}
+
+/* ---- Volume slider ------------------------------------------------ */
 #pulseaudio-slider {
   padding: 0px;
   margin: 0px;
@@ -157,23 +166,4 @@ window#waybar {
   min-width: 10px;
   border-radius: 5px;
   background: @highlight;
-}
-
-#media {
-  color: #42ff9f;
-  margin: 7px 0px 7px 7px;
-}
-
-#custom-media-time {
-  color: white;
-  font-size: 11px;
-}
-
-tooltip {
-  background: @dark-9;
-  border-radius: 5px;
-}
-
-tooltip label {
-  color: white;
 }

@@ -27,7 +27,7 @@ return {
 	-- external monitor brightness (DDC/CI).
 	-- Bus numbers can change between boots. Run `ddcutil detect` and, if you
 	-- prefer, replace "--bus 3" with e.g. "--model P2718EC" (use the exact name it prints).
-	ddc = "ddcutil --bus 3 --noverify",
+	ddc = "ddcutil --model P2718EC --noverify",
 
 	-- session
 	exit_session = "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'",
