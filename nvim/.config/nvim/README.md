@@ -1,239 +1,401 @@
-# Neovim Configuration
+# 󰈮 Neovim Setup: Features, Languages & Keymaps
 
-A modern, fast, and modular Neovim configuration built with Lua and managed via [`lazy.nvim`](https://github.com/folke/lazy.nvim). Optimized for software engineering workflows including Java, C/C++, web development, and competitive programming.
+> A modular, IDE-style Neovim 0.12 config built on **lazy.nvim**, tuned for **Java**, **Python**, **C/C++** and **web development**.
 
----
-
-## ✨ Features
-
-- ⚡ Fast startup with lazy-loaded plugins via `lazy.nvim`
-- 🧠 Full LSP support (Java, C/C++, HTML/CSS/JS) with Mason-managed servers
-- 🐞 Integrated debugging (DAP) with a full UI, breakpoints, and step controls
-- 🌳 Tree-sitter powered syntax highlighting and indentation
-- 🔍 Fuzzy finding with Telescope
-- 🗂️ File tree navigation with Neo-tree
-- 🎨 Tokyonight theme with a clean, informative statusline
-- ✂️ Autocompletion, snippets, autopairs, and on-save formatting
-- 🔧 Git integration with inline hunk previews and blame
+**Leader** `Space` · **Local leader** `\` · **Theme** Tokyo Night (night) · **Config root** `~/.config/nvim`
 
 ---
 
-## 📁 Structure Overview
+## 📑 Contents
 
-```text
-~/.config/nvim/
-├── ftplugin/
-│   └── java.lua           # Eclipse JDTLS & Java DAP configuration
-├── lua/
-│   └── plugins/
-│       ├── autopairs.lua   # Auto-closing quotes & brackets
-│       ├── cmp.lua         # Autocompletion & snippet engine
-│       ├── dap.lua         # Debug Adapter Protocol & UI
-│       ├── dressing.lua    # Floating UI improvements
-│       ├── formatting.lua  # Code formatting (conform.nvim)
-│       ├── gitsigns.lua    # Git gutter signs & hunk actions
-│       ├── java.lua        # nvim-jdtls plugin declaration
-│       ├── lsp.lua         # LSP client & Mason installer
-│       ├── lualine.lua     # Statusline configuration
-│       ├── neotree.lua     # File tree sidebar
-│       ├── surround.lua    # Delimiter surround operator
-│       ├── treesitter.lua  # Syntax highlighting & AST parsing
-│       ├── trouble.lua     # Diagnostics & references drawer
-│       ├── ui.lua          # Tokyonight colorscheme & Telescope
-│       └── which-key.lua   # Keybinding hint popups
-├── init.lua                # Options, leader keys & lazy.nvim bootstrap
-└── lazy-lock.json          # Locked plugin commit hashes
-```
+|  #  | Section             | What's inside                                    |
+| :-: | ------------------- | ------------------------------------------------ |
+|  1  | Features            | What this setup can do                           |
+|  2  | Supported languages | LSP, syntax, formatter and debugger per language |
+|  3  | Notation & tips     | How to read this sheet                           |
+|  4  | General             | Windows, buffers, movement, save/quit            |
+|  5  | Find                | Telescope                                        |
+|  6  | File explorer       | Neo-tree                                         |
+|  7  | LSP                 | Go-to, rename, code actions                      |
+|  8  | Formatting          | conform                                          |
+|  9  | Completion          | nvim-cmp and snippets                            |
+| 10  | Diagnostics list    | Trouble                                          |
+| 11  | Git                 | gitsigns                                         |
+| 12  | Debugging           | nvim-dap                                         |
+| 13  | Java                | jdtls tools                                      |
+| 14  | Markdown            | Render and preview                               |
+| 15  | Editing helpers     | Surround, comments, folds, TODOs                 |
+| 16  | Commands            | Handy `:` commands                               |
+| 17  | Reference           | File locations and leader prefixes               |
 
 ---
 
-## ✅ Prerequisites
+# ✨ 1. Features
 
-Install these **before** cloning this config. Click each tool for install instructions for your OS.
-
-| Tool | Why it's needed | Install |
-|---|---|---|
-| **Neovim ≥ 0.9** | The editor itself | [neovim.io/install](https://neovim.io/) — macOS: `brew install neovim`, Ubuntu/Debian: `sudo apt install neovim` (or build from source for the latest version), Windows: `winget install Neovim.Neovim` |
-| **Git** | Cloning this repo & plugin management | macOS: `brew install git`, Ubuntu/Debian: `sudo apt install git`, Windows: [git-scm.com](https://git-scm.com/downloads) |
-| **A Nerd Font** | Icons in Neo-tree, Telescope, statusline, etc. | Download one from [nerdfonts.com](https://www.nerdfonts.com/font-downloads) (e.g. `JetBrainsMono Nerd Font`, `FiraCode Nerd Font`), install it, then set it as your terminal's font |
-| **ripgrep (`rg`)** | Powers Telescope's live grep | macOS: `brew install ripgrep`, Ubuntu/Debian: `sudo apt install ripgrep`, Windows: `winget install BurntSushi.ripgrep.MSVC` |
-| **A C compiler** (`gcc`/`clang`) | Required by Tree-sitter to compile parsers | macOS: install Xcode Command Line Tools (`xcode-select --install`), Ubuntu/Debian: `sudo apt install build-essential`, Windows: install [MSVC Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) or use WSL |
-| **Node.js & npm** | Needed by several LSP servers/formatters (`ts_ls`, `emmet_language_server`, `prettier`) | [nodejs.org](https://nodejs.org/) or a version manager like `nvm` |
-| **JDK 17+** | Required for Java language support and debugging | macOS: `brew install openjdk@17`, Ubuntu/Debian: `sudo apt install openjdk-17-jdk`, Windows: [Adoptium Temurin](https://adoptium.net/) |
-| **A Nerd-Font-enabled terminal** | Any modern terminal works (Windows Terminal, iTerm2, Alacritty, Kitty, WezTerm) — just make sure it's set to use the Nerd Font you installed | — |
-
-> 💡 Run `nvim --version` and `git --version` after installing to confirm they're on your `PATH`.
-
----
-
-## 🚀 Installation
-
-1. **Back up any existing Neovim configuration** (if you have one):
-   ```bash
-   mv ~/.config/nvim ~/.config/nvim.bak
-   ```
-   On Windows (PowerShell), the config lives at `~\AppData\Local\nvim` instead.
-
-2. **Clone this repository** into the Neovim config directory:
-   ```bash
-   git clone <your-repo-url> ~/.config/nvim
-   ```
-
-3. **Launch Neovim.** On first launch, `lazy.nvim` bootstraps itself automatically and installs every plugin listed in `lua/plugins/`:
-   ```bash
-   nvim
-   ```
-   Wait for the Lazy install window to finish, then restart Neovim.
-
-4. **Install language servers, formatters, and debug adapters via Mason.** Open Neovim and run:
-   ```vim
-   :Mason
-   ```
-   The servers configured in `lua/plugins/lsp.lua` (`clangd`, `html`, `cssls`, `ts_ls`, `emmet_language_server`, `jdtls`) plus `google-java-format`, `clang-format`, `prettier`, and the Java debug adapters should install automatically. If any show as "not installed," select them in the Mason UI and press `i`.
-
-5. **Verify everything works:**
-   - Run `:checkhealth` and resolve any reported issues (missing compilers, missing Nerd Font glyphs, etc.).
-   - Open a `.java`, `.c`, or `.js` file and confirm LSP is attached — try `K` for hover docs or `gd` to go to definition.
-   - Press `<F5>` in a Java file to confirm the debugger launches.
-
-6. **(Optional) Set your terminal font** to the Nerd Font you installed if icons appear as boxes or question marks.
-
-### Uninstalling
-
-To remove the config and start fresh:
-```bash
-rm -rf ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim
-```
+| Area                      | What you get                                                           | Powered by                                                  |
+| ------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Language intelligence** | Go-to definition, references, rename, code actions, hover, inlay hints | Neovim LSP + `nvim-lspconfig`                               |
+| **Tool management**       | One-place install of servers, formatters and debug adapters            | `mason.nvim` + `mason-tool-installer`                       |
+| **Completion**            | LSP, snippets, paths, buffer words, cmdline completion                 | `nvim-cmp` + `LuaSnip` + `friendly-snippets`                |
+| **Syntax & structure**    | Accurate highlighting, indentation, folding, sticky function header    | `nvim-treesitter` + `treesitter-context`                    |
+| **Formatting**            | Format on save with the right formatter per language                   | `conform.nvim`                                              |
+| **Debugging**             | Breakpoints, stepping, variables UI, inline values                     | `nvim-dap` + `dap-ui` + `virtual-text`                      |
+| **Java tooling**          | Lombok, debug, JUnit tests, refactors, organize imports                | `nvim-jdtls`                                                |
+| **Search & navigation**   | Files, grep, buffers, symbols, diagnostics, keymaps                    | `telescope.nvim` + `fzf-native`                             |
+| **File explorer**         | Sidebar tree with file operations and git status                       | `neo-tree.nvim`                                             |
+| **Git**                   | Signs, hunk staging, blame, hunk previews and diffs                    | `gitsigns.nvim`                                             |
+| **Diagnostics panel**     | Project/buffer problems, symbols, quickfix                             | `trouble.nvim`                                              |
+| **Editing helpers**       | Surround, auto-pairs, auto-close HTML tags, comments                   | `nvim-surround`, `nvim-autopairs`, `nvim-ts-autotag`        |
+| **Markdown**              | In-buffer rendering and live browser preview                           | `render-markdown` + `markdown-preview`                      |
+| **UI**                    | Statusline, indent guides, TODO highlights, key hints                  | `lualine`, `indent-blankline`, `todo-comments`, `which-key` |
+| **Lua development**       | Neovim API completion and docs when editing this config                | `lazydev.nvim`                                              |
 
 ---
 
-## 🩺 Troubleshooting
+# 🌐 2. Supported Languages
 
-| Problem | Fix |
-|---|---|
-| Icons show as boxes/`?` | Your terminal isn't using a Nerd Font — install one and set it in your terminal's preferences |
-| Tree-sitter parsers fail to install | Make sure a C compiler is installed and on your `PATH` |
-| Java LSP/DAP not working | Confirm JDK 17+ is installed and `JAVA_HOME` is set correctly |
-| `ts_ls`/`prettier`/`emmet` fail to install via Mason | Make sure `node` and `npm` are installed and on your `PATH` |
-| Telescope live grep returns nothing | Install `ripgrep` (`rg --version` to check) |
-| Plugins don't load on first launch | Run `:Lazy sync` manually, then restart Neovim |
+| Language                                                   | LSP server           | Syntax (treesitter) | Formatter                          | Debugger                                        |
+| ---------------------------------------------------------- | -------------------- | :-----------------: | ---------------------------------- | ----------------------------------------------- |
+| **Java**                                                   | `jdtls` (+ Lombok)   |         ✅          | `google-java-format` (4 spaces)    | ✅ `java-debug-adapter` + JUnit via `java-test` |
+| **Python**                                                 | `pyright`            |         ✅          | `ruff` (format + organize imports) | ✅ `debugpy`                                    |
+| **C**                                                      | `clangd`             |         ✅          | `clang-format` (4 spaces)          | ✅ `codelldb`                                   |
+| **C++**                                                    | `clangd`             |         ✅          | `clang-format` (4 spaces)          | ✅ `codelldb`                                   |
+| **JavaScript**                                             | `ts_ls`              |         ✅          | `prettier`                         | none                                            |
+| **TypeScript / TSX**                                       | `ts_ls`              |         ✅          | `prettier`                         | none                                            |
+| **HTML**                                                   | `html` + `emmet`     |         ✅          | `prettier`                         | none                                            |
+| **CSS**                                                    | `cssls` + `emmet`    |         ✅          | `prettier`                         | none                                            |
+| **Lua**                                                    | `lua_ls` + `lazydev` |         ✅          | `stylua`                           | none                                            |
+| **JSON**                                                   | `jsonls`             |         ✅          | `prettier`                         | none                                            |
+| **YAML**                                                   | `yamlls`             |         ✅          | `prettier`                         | none                                            |
+| **XML** (e.g. `pom.xml`)                                   | `lemminx`            |         ✅          | whitespace trim                    | none                                            |
+| **Markdown**                                               | none                 |    ✅ (+ inline)    | `prettier`                         | none                                            |
+| **TOML · SQL · Bash**                                      | none                 |         ✅          | whitespace trim                    | none                                            |
+| **Vim script · vimdoc · query · regex · diff · gitcommit** | none                 |         ✅          | whitespace trim                    | none                                            |
 
----
-
-## ⌨️ Keybindings
-
-**Leader key:** `<Space>` (also used as `<localleader>`)
-
-### Plugin Management
-
-| Key | Action |
-|---|---|
-| `:Lazy` | Open the Lazy UI dashboard |
-
-### File Navigation & Search
-
-| Key | Action |
-|---|---|
-| `<leader>e` | Toggle file explorer drawer (Neo-tree) |
-| `<leader>o` | Focus inside file tree |
-| `<leader>ff` | Search files by name in current project |
-| `<leader>fg` | Live grep search file contents |
-| `<leader>fb` | List and filter active buffers |
-
-### LSP & Diagnostics
-
-| Key | Action |
-|---|---|
-| `gd` | Go to definition |
-| `K` | Hover documentation popup |
-| `gr` | Find references across files |
-| `<leader>rn` | Rename symbol project-wide |
-| `<leader>ca` | Show LSP code actions |
-| `[d` / `]d` | Jump to previous / next diagnostic |
-| `<leader>xx` | Toggle Project Diagnostics panel (Trouble) |
-| `<leader>xX` | Toggle Current Buffer Diagnostics panel |
-| `<leader>cs` | Toggle Document Symbols panel |
-| `<leader>cl` | Toggle LSP Definitions / References panel |
-| `<leader>xQ` | Toggle Quickfix list |
-| `<leader>xL` | Toggle Location list |
-
-### Java Development
-
-| Key | Action |
-|---|---|
-| `<leader>jo` | Organize imports |
-| `<leader>jv` | Extract local variable |
-| `<leader>jc` | Extract constant |
-
-### Debugging (DAP)
-
-| Key | Action |
-|---|---|
-| `<F5>` | Debug: Start / Continue |
-| `<F10>` | Debug: Step Over |
-| `<F11>` | Debug: Step Into |
-| `<F12>` | Debug: Step Out |
-| `<leader>b` | Toggle line breakpoint |
-| `<leader>B` | Set conditional breakpoint |
-| `<leader>du` | Toggle Debugger UI drawer |
-
-### Autocompletion & Formatting
-
-| Key | Action |
-|---|---|
-| `<C-Space>` | Trigger autocompletion popup |
-| `<CR>` | Confirm selection |
-| `<Tab>` | Next candidate / advance snippet placeholders |
-| `<C-f>` / `<C-b>` | Scroll documentation float down / up |
-| `<leader>mp` | Trigger manual buffer format |
-
-### Git & Text Objects
-
-| Key | Action |
-|---|---|
-| `]h` / `[h` | Next / previous Git hunk |
-| `<leader>hs` | Stage hunk under cursor |
-| `<leader>hr` | Reset/discard hunk under cursor |
-| `<leader>hp` | Preview hunk inline diff |
-| `<leader>gb` | Blame current line |
-| `ysiw"` | Add `"` around inner word |
-| `cs"'` | Change surrounding `"` to `'` |
-| `ds"` | Delete surrounding `"` |
+> [!NOTE]
+> Treesitter parsers install automatically. Servers, formatters and debug adapters are installed by Mason (`:Mason`, `:MasonToolsInstall`). Languages with no dedicated formatter just get trailing whitespace trimmed on save.
 
 ---
 
-## 🔌 Plugins
+# 📖 3. Notation & Tips
 
-| Category | Plugin | Purpose |
-|---|---|---|
-| Plugin Manager | [`folke/lazy.nvim`](https://github.com/folke/lazy.nvim) | Declarative plugin management with lazy-loading |
-| UI | [`folke/tokyonight.nvim`](https://github.com/folke/tokyonight.nvim) | Colorscheme (`tokyonight-night`) |
-| UI | [`nvim-lualine/lualine.nvim`](https://github.com/nvim-lualine/lualine.nvim) | Statusline |
-| UI | [`stevearc/dressing.nvim`](https://github.com/stevearc/dressing.nvim) | Floating UI for prompts/selections |
-| Navigation | [`nvim-neo-tree/neo-tree.nvim`](https://github.com/nvim-neo-tree/neo-tree.nvim) | File tree with git status |
-| Navigation | [`nvim-telescope/telescope.nvim`](https://github.com/nvim-telescope/telescope.nvim) | Fuzzy finder |
-| Syntax | [`nvim-treesitter/nvim-treesitter`](https://github.com/nvim-treesitter/nvim-treesitter) | AST-based highlighting & indentation |
-| LSP | [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig) | LSP client configuration |
-| LSP | [`williamboman/mason.nvim`](https://github.com/williamboman/mason.nvim) + [`mason-lspconfig.nvim`](https://github.com/williamboman/mason-lspconfig.nvim) | LSP/DAP/formatter installer |
-| LSP | [`folke/trouble.nvim`](https://github.com/folke/trouble.nvim) | Diagnostics & references panel |
-| Java | [`mfussenegger/nvim-jdtls`](https://github.com/mfussenegger/nvim-jdtls) | Java LSP (Eclipse JDTLS) |
-| Debugging | [`mfussenegger/nvim-dap`](https://github.com/mfussenegger/nvim-dap), [`rcarriga/nvim-dap-ui`](https://github.com/rcarriga/nvim-dap-ui), [`nvim-neotest/nvim-nio`](https://github.com/nvim-neotest/nvim-nio) | Debug Adapter Protocol + UI |
-| Completion | [`hrsh7th/nvim-cmp`](https://github.com/hrsh7th/nvim-cmp) (+ LuaSnip, cmp-nvim-lsp, cmp-buffer, cmp-path) | Autocompletion engine |
-| Completion | [`onsails/lspkind.nvim`](https://github.com/onsails/lspkind.nvim) | Codicon pictograms in completion menu |
-| Editing | [`windwp/nvim-autopairs`](https://github.com/windwp/nvim-autopairs) | Auto-close brackets/quotes |
-| Editing | [`kylechui/nvim-surround`](https://github.com/kylechui/nvim-surround) | Surround text-object operator |
-| Formatting | [`stevearc/conform.nvim`](https://github.com/stevearc/conform.nvim) | `google-java-format`, `clang-format`, `prettier` on save |
-| Git | [`lewis6991/gitsigns.nvim`](https://github.com/lewis6991/gitsigns.nvim) | Gutter signs, hunk actions, blame |
-| Discovery | [`folke/which-key.nvim`](https://github.com/folke/which-key.nvim) | Keybinding hint popups |
+| Symbol                | Meaning                                                           |
+| --------------------- | ----------------------------------------------------------------- |
+| `<leader>`            | `Space`                                                           |
+| `<C-x>`               | `Ctrl + x`                                                        |
+| `<S-x>`               | `Shift + x`                                                       |
+| `<CR>`                | `Enter`                                                           |
+| `<BS>`                | `Backspace`                                                       |
+| **n · v · x · i · o** | Normal · Visual · Visual-block/select · Insert · Operator-pending |
+
+Tags: **(LSP)** needs an attached language server · **(Java)** Java buffers only · **(Markdown)** Markdown files only.
+
+> [!TIP]
+> Press `Space` and wait to see every mapping in **which-key**. `Space ?` shows only the current buffer's keymaps. `Space f k` fuzzy-searches all keymaps.
 
 ---
 
-## 🛠️ Supported Languages
+# ⌨️ 4. General
 
-Java · C · C++ · HTML · CSS · JavaScript · JSON · Lua · Markdown
+| Key                             | Mode | Action                                           |
+| ------------------------------- | :--: | ------------------------------------------------ |
+| `<Esc>`                         |  n   | Clear search highlight                           |
+| `<C-h>` `<C-j>` `<C-k>` `<C-l>` |  n   | Focus left / lower / upper / right window        |
+| `<S-h>` / `<S-l>`               |  n   | Previous / next buffer                           |
+| `<leader>bd`                    |  n   | Close buffer                                     |
+| `J` / `K`                       |  v   | Move selected lines down / up                    |
+| `<` / `>`                       |  v   | Indent and keep selection                        |
+| `<C-d>` / `<C-u>`               |  n   | Half-page down / up, cursor centered             |
+| `n` / `N`                       |  n   | Next / previous match, centered                  |
+| `<leader>p`                     |  x   | Paste over selection without losing the register |
+| `<C-s>`                         | n, x | Save file                                        |
+| `<leader>qq`                    |  n   | Quit all                                         |
+| `<leader>?`                     |  n   | Buffer-local keymaps (which-key)                 |
+
+> [!NOTE]
+> `<C-s>` is not mapped in insert mode, where it is Neovim's built-in signature help.
 
 ---
 
-## 🙌 Contributing / Feedback
+# 🔍 5. Find (Telescope)
 
-This is a personal setup shared for others to learn from or adapt. Feel free to open an issue or PR if you spot something broken or have a suggestion.
+| Key          | Action                       |
+| ------------ | ---------------------------- |
+| `<leader>ff` | Find files                   |
+| `<leader>fg` | Live grep                    |
+| `<leader>fw` | Grep word under cursor       |
+| `<leader>fb` | Open buffers                 |
+| `<leader>fr` | Recent files                 |
+| `<leader>fh` | Help tags                    |
+| `<leader>fk` | Keymaps                      |
+| `<leader>fd` | Diagnostics                  |
+| `<leader>fs` | Document symbols             |
+| `<leader>ft` | TODO comments                |
+| `<leader>/`  | Fuzzy find in current buffer |
+
+**Inside the prompt**
+
+| Key                             | Action                           |
+| ------------------------------- | -------------------------------- |
+| `<C-j>` / `<C-k>`               | Next / previous result           |
+| `<C-n>` / `<C-p>`               | Next / previous result (default) |
+| `<CR>`                          | Open                             |
+| `<C-x>` / `<C-v>` / `<C-t>`     | Open in split / vsplit / tab     |
+| `<C-u>` / `<C-d>`               | Scroll preview                   |
+| `<Esc>` / `<C-c>`               | Close                            |
+| `<C-/>` (insert) · `?` (normal) | Show all Telescope mappings      |
+
+---
+
+# 🌳 6. File Explorer (Neo-tree)
+
+| Key         | Action          |
+| ----------- | --------------- |
+| `<leader>e` | Toggle Neo-tree |
+| `<leader>o` | Focus Neo-tree  |
+
+**Inside Neo-tree** (press `?` there for the full list)
+
+| Key       | Action                      | Key             | Action               |
+| --------- | --------------------------- | --------------- | -------------------- |
+| `<CR>`    | Open / expand               | `y` / `x` / `p` | Copy / cut / paste   |
+| `s` / `S` | Vertical / horizontal split | `c` / `m`       | Copy / move (prompt) |
+| `t`       | Open in new tab             | `H`             | Toggle hidden files  |
+| `a` / `A` | New file / new directory    | `/`             | Fuzzy filter         |
+| `d`       | Delete                      | `<BS>`          | Up a directory       |
+| `r`       | Rename                      | `.`             | Set as root          |
+| `R`       | Refresh                     | `P`             | Toggle preview       |
+| `z`       | Collapse all                | `q`             | Close                |
+
+> [!NOTE]
+> `<Space>` is disabled inside Neo-tree so it never clashes with the leader key.
+
+---
+
+# 🧠 7. LSP (Code Intelligence) _(LSP)_
+
+**Your mappings**
+
+| Key          | Mode | Action                   |
+| ------------ | :--: | ------------------------ |
+| `gd`         |  n   | Go to definition         |
+| `gD`         |  n   | Go to declaration        |
+| `gy`         |  n   | Go to type definition    |
+| `<leader>rn` |  n   | Rename symbol            |
+| `<leader>ca` | n, v | Code action              |
+| `<leader>cd` |  n   | Line diagnostics (float) |
+| `<leader>ch` |  n   | Toggle inlay hints       |
+
+**Neovim built-ins (0.11+)**
+
+| Key         | Action                 | Key         | Action            |
+| ----------- | ---------------------- | ----------- | ----------------- |
+| `K`         | Hover docs             | `grn`       | Rename            |
+| `grr`       | References             | `gra`       | Code action       |
+| `gri`       | Implementation         | `gO`        | Document symbols  |
+| `grt`       | Type definition        | `<C-s>` (i) | Signature help    |
+| `[d` / `]d` | Prev / next diagnostic | `<C-w>d`    | Diagnostics float |
+
+---
+
+# 🎨 8. Formatting (conform)
+
+| Key          | Mode | Action                     |
+| ------------ | :--: | -------------------------- |
+| `<leader>cf` | n, v | Format buffer or selection |
+
+Format on save is **on**. Formatter per language is listed in [section 2](#-2-supported-languages).
+
+---
+
+# 💡 9. Completion (nvim-cmp)
+
+**Insert mode**
+
+| Key                 | Action                                                    |
+| ------------------- | --------------------------------------------------------- |
+| `<C-Space>`         | Open completion menu                                      |
+| `<Tab>` / `<S-Tab>` | Next / previous item, or jump forward / back in a snippet |
+| `<C-n>` / `<C-p>`   | Next / previous item                                      |
+| `<CR>`              | Confirm (only if you selected an item)                    |
+| `<C-y>`             | Confirm selected item                                     |
+| `<C-e>`             | Close menu                                                |
+| `<C-b>` / `<C-f>`   | Scroll docs up / down                                     |
+
+**Command line** (`:` and `/`): `<Tab>` / `<S-Tab>` cycle suggestions.
+
+**Sources:** LSP · snippets · file paths · buffer words · Lua API (`lazydev`) · cmdline.
+
+---
+
+# 🚦 10. Diagnostics List (Trouble)
+
+| Key          | Action                                    |
+| ------------ | ----------------------------------------- |
+| `<leader>xx` | Project diagnostics                       |
+| `<leader>xX` | Buffer diagnostics                        |
+| `<leader>cs` | Document symbols                          |
+| `<leader>cl` | LSP definitions / references (right side) |
+| `<leader>xL` | Location list                             |
+| `<leader>xQ` | Quickfix list                             |
+| `<leader>xt` | TODO comments                             |
+
+Inside Trouble: `<CR>` jump · `q` close · `?` help.
+
+---
+
+# 🌿 11. Git (gitsigns)
+
+| Key          | Mode | Action                        |
+| ------------ | :--: | ----------------------------- |
+| `]h` / `[h`  |  n   | Next / previous hunk          |
+| `<leader>hs` | n, v | Stage hunk or selected lines  |
+| `<leader>hr` | n, v | Reset hunk or selected lines  |
+| `<leader>hS` |  n   | Stage whole buffer            |
+| `<leader>hp` |  n   | Preview hunk                  |
+| `<leader>hd` |  n   | Diff this file                |
+| `<leader>gb` |  n   | Blame line (full)             |
+| `<leader>gB` |  n   | Toggle inline line blame      |
+| `ih`         | o, x | Hunk text object (e.g. `dih`) |
+
+---
+
+# 🐞 12. Debugging (nvim-dap)
+
+| Key     | Alternative         | Action                           |
+| ------- | ------------------- | -------------------------------- |
+| `<F5>`  | `<leader>dc`        | Start / continue                 |
+| `<F10>` | `<leader>do`        | Step over                        |
+| `<F11>` | `<leader>di`        | Step into                        |
+| `<F12>` | `<leader>dO`        | Step out                         |
+|         | `<leader>db`        | Toggle breakpoint                |
+|         | `<leader>dB`        | Conditional breakpoint           |
+|         | `<leader>dC`        | Run to cursor                    |
+|         | `<leader>dl`        | Run last session                 |
+|         | `<leader>dr`        | Toggle REPL                      |
+|         | `<leader>dt`        | Terminate session                |
+|         | `<leader>du`        | Toggle debug UI                  |
+|         | `<leader>de` (n, v) | Evaluate expression or selection |
+
+> [!TIP]
+> The debug UI opens when a session starts and **stays open** after the program exits so you can read the output. Close it with `<leader>du`. Use the `<leader>d*` keys if your compositor grabs `F11`/`F12`.
+
+---
+
+# ☕ 13. Java _(Java)_
+
+| Key          | Mode | Action              |
+| ------------ | :--: | ------------------- |
+| `<leader>jo` |  n   | Organize imports    |
+| `<leader>jv` | n, v | Extract variable    |
+| `<leader>jc` | n, v | Extract constant    |
+| `<leader>jm` |  v   | Extract method      |
+| `<leader>jt` |  n   | Test nearest method |
+| `<leader>jT` |  n   | Test whole class    |
+
+Also on by default: Lombok support, decompiled-source navigation, hot code replace while debugging, parameter-name inlay hints.
+
+---
+
+# 📝 14. Markdown _(Markdown)_
+
+| Key          | Action                     |
+| ------------ | -------------------------- |
+| `<leader>mr` | Toggle in-buffer rendering |
+| `<leader>mp` | Toggle browser preview     |
+
+---
+
+# 🛠️ 15. Editing Helpers
+
+**Surround (nvim-surround)**
+
+| Keys               | Action                 | Example                 |
+| ------------------ | ---------------------- | ----------------------- |
+| `ys{motion}{char}` | Add surround           | `ysiw"` quotes the word |
+| `yss{char}`        | Surround the line      | `yss)`                  |
+| `ds{char}`         | Delete surround        | `ds"`                   |
+| `cs{old}{new}`     | Change surround        | `cs"'`                  |
+| `S{char}`          | Surround selection (v) | `S)`                    |
+| `<C-g>s{char}`     | Surround at cursor (i) |                         |
+
+Aliases: `b` = `)` · `B` = `}` · `r` = `]` · `q` = any quote · `t` = HTML tag · `f` = function call.
+
+**Comments (built-in)**
+
+| Keys         | Action                                  |
+| ------------ | --------------------------------------- |
+| `gcc`        | Toggle comment on line                  |
+| `gc{motion}` | Toggle over motion (`gcap` = paragraph) |
+| `gc` (v)     | Toggle on selection                     |
+
+**TODO comments:** `]t` / `[t` next / previous.
+
+**Folding (treesitter, all open by default)**
+
+| Key         | Action                 |
+| ----------- | ---------------------- |
+| `za`        | Toggle fold            |
+| `zo` / `zc` | Open / close fold      |
+| `zR` / `zM` | Open / close all folds |
+
+**Automatic, no keys needed**
+
+- Brackets and quotes auto-pair. HTML/JSX tags auto-close and auto-rename.
+- Yanked text flashes, and files reopen at your last cursor position.
+- `q` closes help, quickfix, man and checkhealth windows.
+- Files changed outside Neovim reload on focus.
+
+---
+
+# 🧰 16. Useful Commands
+
+| Command                        | What it does                                     |
+| ------------------------------ | ------------------------------------------------ |
+| `:Lazy`                        | Plugin manager (`S` sync · `U` update · `L` log) |
+| `:Mason`                       | Manage servers, formatters, debug adapters       |
+| `:MasonToolsInstall`           | Install tools listed in `mason-tools.lua`        |
+| `:ConformInfo`                 | Active formatters for this buffer                |
+| `:checkhealth vim.lsp`         | LSP status                                       |
+| `:checkhealth nvim-treesitter` | Parser and compiler status                       |
+| `:TSUpdate`                    | Update treesitter parsers                        |
+| `:Trouble diagnostics toggle`  | Open diagnostics list                            |
+| `:Neotree`                     | Open file tree                                   |
+| `:Telescope`                   | List all pickers                                 |
+| `:RenderMarkdown toggle`       | Toggle in-buffer Markdown rendering              |
+| `:MarkdownPreviewToggle`       | Toggle browser preview                           |
+
+---
+
+# 🗂️ 17. Reference
+
+**Leader prefixes**
+
+| Prefix      | Group                       | Prefix      | Group     |
+| ----------- | --------------------------- | ----------- | --------- |
+| `<leader>b` | Buffer                      | `<leader>h` | Git hunks |
+| `<leader>c` | Code (LSP, format, symbols) | `<leader>j` | Java      |
+| `<leader>d` | Debug                       | `<leader>m` | Markdown  |
+| `<leader>f` | Find                        | `<leader>q` | Quit      |
+| `<leader>g` | Git (blame)                 | `<leader>x` | Trouble   |
+
+**Where things are defined**
+
+| Group                 | File                                                |
+| --------------------- | --------------------------------------------------- |
+| General               | `lua/config/keymaps.lua`                            |
+| Options / autocmds    | `lua/config/options.lua`, `lua/config/autocmds.lua` |
+| LSP                   | `lua/plugins/lsp.lua`                               |
+| Java                  | `ftplugin/java.lua`, `lua/plugins/java.lua`         |
+| Formatting            | `lua/plugins/formatting.lua`                        |
+| Completion            | `lua/plugins/cmp.lua`                               |
+| Treesitter            | `lua/plugins/treesitter.lua`                        |
+| Debugging             | `lua/plugins/dap.lua`                               |
+| Telescope & theme     | `lua/plugins/ui.lua`                                |
+| Neo-tree              | `lua/plugins/neotree.lua`                           |
+| Trouble               | `lua/plugins/trouble.lua`                           |
+| Git                   | `lua/plugins/gitsigns.lua`                          |
+| Markdown              | `lua/plugins/markdown.lua`                          |
+| TODOs & indent guides | `lua/plugins/extras.lua`                            |
+| Tool installer        | `lua/plugins/mason-tools.lua`                       |
+| which-key groups      | `lua/plugins/which-key.lua`                         |

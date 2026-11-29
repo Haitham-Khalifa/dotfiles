@@ -5,7 +5,7 @@ return {
 		ft = { "markdown" },
 		dependencies = {
 			"nvim-treesitter/nvim-treesitter",
-			"echasnovski/mini.nvim", -- or nvim-tree/nvim-web-devicons
+			"nvim-tree/nvim-web-devicons",
 		},
 		opts = {
 			heading = {
@@ -30,7 +30,9 @@ return {
 		"iamcco/markdown-preview.nvim",
 		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
 		ft = { "markdown" },
-		build = "cd app && npm install",
+		build = function()
+			vim.fn["mkdp#util#install"]()
+		end,
 		init = function()
 			vim.g.mkdp_filetypes = { "markdown" }
 		end,

@@ -1,87 +1,91 @@
 return {
-	"neovim/nvim-lspconfig",
-	dependencies = {
-		"williamboman/mason.nvim",
-		"williamboman/mason-lspconfig.nvim",
-		-- Optional but highly recommended for Neovim Lua development:
-		-- provides completion, docs, and signature help for the vim API
-		{
-			"folke/lazydev.nvim",
-			ft = "lua",
-			opts = {
-				library = {
-					{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+	{
+		"neovim/nvim-lspconfig",
+		event = { "BufReadPre", "BufNewFile" },
+		dependencies = {
+			"mason-org/mason.nvim",
+			"mason-org/mason-lspconfig.nvim",
+			"hrsh7th/cmp-nvim-lsp",
+		},
+		config = function()
+			-- Completion capabilities for every server configured via vim.lsp.config
+			vim.lsp.config("*", {
+				capabilities = require("cmp_nvim_lsp").default_capabilities(),
+			})
+
+			vim.lsp.config("lua_ls", {
+				settings = {
+					Lua = {
+						completion = { callSnippet = "Replace" },
+						workspace = { checkThirdParty = false },
+						telemetry = { enable = false },
+					},
 				},
+			})
+
+			require("mason").setup({ ui = { border = "rounded" } })
+
+			require("mason-lspconfig").setup({
+				ensure_installed = {
+					"lua_ls",
+					"clangd",
+					"html",
+					"cssls",
+					"ts_ls",
+					"jdtls",
+					"emmet_language_server",
+					"pyright",
+					"jsonls",
+					"yamlls",
+					"lemminx", -- XML (pom.xml etc.)
+				},
+				-- Installed servers are enabled automatically (no manual vim.lsp.enable loop).
+				-- jdtls is started by nvim-jdtls from ftplugin/java.lua, so exclude it here.
+				automatic_enable = { exclude = { "jdtls" } },
+			})
+
+			vim.diagnostic.config({
+				severity_sort = true,
+				update_in_insert = false,
+				virtual_text = { spacing = 2, source = "if_many" },
+				float = { border = "rounded", source = true },
+			})
+
+			-- Built-in 0.11+ defaults you already have: K (hover), grn (rename), gra (code action),
+			-- grr (references), gri (implementation), grt (type def), gO (symbols), [d / ]d.
+			vim.api.nvim_create_autocmd("LspAttach", {
+				group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
+				callback = function(ev)
+					local function map(mode, lhs, rhs, desc)
+						vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, desc = desc })
+					end
+					map("n", "gd", vim.lsp.buf.definition, "Go to definition")
+					map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
+					map("n", "gy", vim.lsp.buf.type_definition, "Go to type definition")
+					map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
+					map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
+					map("n", "<leader>cd", vim.diagnostic.open_float, "Line diagnostics")
+
+					local client = vim.lsp.get_client_by_id(ev.data.client_id)
+					if client and client:supports_method("textDocument/inlayHint") then
+						map("n", "<leader>ch", function()
+							local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf })
+							vim.lsp.inlay_hint.enable(not enabled, { bufnr = ev.buf })
+						end, "Toggle inlay hints")
+					end
+				end,
+			})
+		end,
+	},
+
+	-- Neovim API completion/docs for Lua (replaces manual VIMRUNTIME library config)
+	{
+		"folke/lazydev.nvim",
+		ft = "lua",
+		opts = {
+			library = {
+				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
 			},
 		},
 	},
-	config = function()
-		require("mason").setup()
-
-		-- Ensure Mason downloads your language servers
-		require("mason-lspconfig").setup({
-			ensure_installed = {
-				"lua_ls", -- Lua Language Server
-				"clangd", -- C / C++
-				"html", -- HTML
-				"cssls", -- CSS
-				"ts_ls", -- JavaScript / TypeScript
-				"jdtls", -- Java
-				"emmet_language_server",
-				"pyright", -- Python
-			},
-		})
-
-		-- Global keymaps mapped natively on LspAttach
-		vim.api.nvim_create_autocmd("LspAttach", {
-			group = vim.api.nvim_create_augroup("UserLspConfig", {}),
-			callback = function(ev)
-				local opts = { buffer = ev.buf }
-				vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-				vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-				vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
-				vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
-				vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
-				vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
-				vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
-			end,
-		})
-
-		-- Autocompletion capabilities from cmp_nvim_lsp
-		local capabilities = require("cmp_nvim_lsp").default_capabilities()
-
-		-- Standard servers without custom settings
-		local servers = { "clangd", "html", "cssls", "ts_ls", "emmet_language_server", "pyright" }
-		for _, server in ipairs(servers) do
-			vim.lsp.config(server, {
-				capabilities = capabilities,
-			})
-			vim.lsp.enable(server)
-		end
-
-		-- Dedicated Lua LSP setup with Neovim API awareness & capabilities
-		vim.lsp.config("lua_ls", {
-			capabilities = capabilities,
-			settings = {
-				Lua = {
-					runtime = {
-						version = "LuaJIT",
-					},
-					diagnostics = {
-						globals = { "vim" },
-					},
-					workspace = {
-						checkThirdParty = false,
-						library = {
-							vim.env.VIMRUNTIME,
-						},
-					},
-					telemetry = {
-						enable = false,
-					},
-				},
-			},
-		})
-		vim.lsp.enable("lua_ls")
-	end,
 }

@@ -13,10 +13,12 @@ return {
 	opts = {
 		close_if_last_window = true,
 		filesystem = {
+			use_libuv_file_watcher = true,
 			filtered_items = {
 				visible = true,
 				hide_dotfiles = false,
 				hide_gitignored = false,
+				never_show = { ".git", ".DS_Store" },
 			},
 			follow_current_file = {
 				enabled = true,
