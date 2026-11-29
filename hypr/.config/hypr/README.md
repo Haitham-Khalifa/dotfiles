@@ -1,19 +1,32 @@
 # Hyprland Configuration
 
-Personal [Hyprland](https://hyprland.org/) config using the newer **Lua configuration format** (`hyprland.lua`) rather than the classic `hyprland.conf` syntax, plus a [hyprpaper](https://github.com/hyprwm/hyprpaper) wallpaper setup.
+Personal [Hyprland](https://hyprland.org/) config written in the **Lua configuration format** (`hyprland.lua`), split into small modules, plus a [hyprpaper](https://github.com/hyprwm/hyprpaper) wallpaper setup. Written for **Hyprland 0.57 on Arch Linux**.
 
-> ⚠️ **Very personal setup:** this config hardcodes my machine's monitor names, home directory paths, personal apps (JetBrains Toolbox scripts, Spotify, a specific mouse/keyboard device), and keyboard layouts. Don't copy-paste it as-is — read through it and adjust the values marked below before using it.
+> ⚠️ **Personal setup:** monitor names, apps, the external-monitor brightness bus and the keyboard layouts are specific to my machine. Read through the modules and adjust the values listed in [What to Customize](#️-what-to-customize) before using it.
 
 ---
 
-## 📁 Files
+## 📁 Structure
 
 ```text
-hyprland.lua      # Main Hyprland config — monitors, keybinds, look & feel, input, rules
-hyprpaper.conf     # hyprpaper wallpaper config
+~/.config/hypr/
+├── hyprland.lua          # Entry point: only require() calls
+├── hyprpaper.conf        # Wallpaper config (hyprpaper)
+├── backgrounds/          # Your wallpaper images
+└── modules/
+    ├── programs.lua      # App / command strings (returns a table)
+    ├── env.lua           # Environment variables, cursor theme
+    ├── monitors.lua      # Monitors + workspace-to-monitor rules
+    ├── autostart.lua     # Programs started on login
+    ├── appearance.lua    # Gaps, borders, decoration, animations, misc
+    ├── input.lua         # Keyboard, touchpad, gestures
+    ├── binds.lua         # All keybindings
+    └── rules.lua         # Window and layer rules
 ```
 
-> **Note:** Hyprland's Lua config support is a newer feature. Make sure your installed Hyprland version supports `hyprland.lua` — check the [Hyprland Lua config wiki page](https://wiki.hypr.land/Configuring/Start/) if `hl.*` calls aren't recognized.
+Each `require()` runs in its own Lua scope, so an error in one module does not stop the others from loading. Check for problems with `hyprctl configerrors`.
+
+> **Note:** Lua configs need Hyprland **0.55 or newer**. See the [Hyprland wiki](https://wiki.hypr.land/Configuring/Start/) if `hl.*` calls are not recognized.
 
 ---
 
@@ -23,93 +36,101 @@ Install these **before** applying the config.
 
 ### Core
 
-| Tool | Why it's needed | Install (Arch) |
-|---|---|---|
-| **Hyprland** | The window manager/compositor itself | `sudo pacman -S hyprland` |
-| **hyprpaper** | Sets the desktop wallpaper per monitor | `sudo pacman -S hyprpaper` |
-| **waybar** | Status bar, launched on startup | `sudo pacman -S waybar` (see the separate Waybar README) |
-| **rofi** | App launcher, run dialog, calculator, emoji picker, clipboard menu | `sudo pacman -S rofi` |
-| **hyprpolkitagent** | Polkit authentication agent, started on login | `sudo pacman -S hyprpolkitagent` |
+| Tool                           | Why it's needed                                                | Install (Arch)                                                              |
+| ------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **Hyprland**                   | The compositor itself                                          | `sudo pacman -S hyprland`                                                   |
+| **hyprpaper**                  | Wallpaper daemon                                               | `sudo pacman -S hyprpaper`                                                  |
+| **waybar**                     | Status bar, started on login                                   | `sudo pacman -S waybar` (see the separate Waybar README)                    |
+| **rofi**                       | Launcher, run dialog, calculator, emoji picker, clipboard menu | `sudo pacman -S rofi`                                                       |
+| **rofi-emoji** / **rofi-calc** | Rofi plugins for the emoji picker and calculator modes         | `pacman -S rofi-emoji rofi-calc` (or via an AUR helper if not in the repos) |
+| **hyprpolkitagent**            | Polkit authentication agent                                    | `sudo pacman -S hyprpolkitagent`                                            |
 
 ### Notifications, clipboard & media
 
-| Tool | Why it's needed | Install (Arch) |
-|---|---|---|
-| **swaync** (SwayNotificationCenter) | Notification daemon + notification center, bound to `SUPER+N` | `sudo pacman -S swaync` |
-| **cliphist** | Clipboard history, piped into rofi (`SUPER+SHIFT+C`) | `sudo pacman -S cliphist` |
-| **wl-clipboard** | Provides `wl-copy`, used by the clipboard history bind | `sudo pacman -S wl-clipboard` |
-| **playerctl** | Media key bindings (play/pause/next/prev) and `playerctld` daemon | `sudo pacman -S playerctl` |
-| **hyprshot** | Screenshot tool bound to `SUPER+S` / `SUPER+SHIFT+S` / `SUPER+SHIFT+SPACE` | `sudo pacman -S hyprshot` (AUR) |
+| Tool             | Why it's needed                                                               | Install (Arch)                                        |
+| ---------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **swaync**       | Notification daemon + center (`SUPER+N`)                                      | `sudo pacman -S swaync`                               |
+| **cliphist**     | Clipboard history (`SUPER+SHIFT+C`), fed by `wl-paste --watch` from autostart | `sudo pacman -S cliphist`                             |
+| **wl-clipboard** | Provides `wl-copy` / `wl-paste`, used by clipboard history                    | `sudo pacman -S wl-clipboard`                         |
+| **playerctl**    | Media keys and the `playerctld` daemon                                        | `sudo pacman -S playerctl`                            |
+| **hyprshot**     | Screenshots                                                                   | `yay -S hyprshot` (AUR helper; works for repo or AUR) |
 
 ### Input & hardware control
 
-| Tool | Why it's needed | Install (Arch) |
-|---|---|---|
-| **wireplumber** (provides `wpctl`) | Volume control on multimedia keys | `sudo pacman -S wireplumber` |
-| **brightnessctl** | Screen brightness control, bound to media keys and `Ctrl+↑`/`Ctrl+↓` | `sudo pacman -S brightnessctl` |
-| **Bibata-Modern-Ice** cursor theme | Cursor theme set at startup via `hyprctl setcursor` | AUR: `yay -S bibata-cursor-theme` |
-| **qt6ct** | Qt6 theming, set via `QT_QPA_PLATFORMTHEME` | `sudo pacman -S qt6ct` |
+| Tool                      | Why it's needed                         | Install (Arch)                 |
+| ------------------------- | --------------------------------------- | ------------------------------ |
+| **wireplumber** (`wpctl`) | Volume / mic keys                       | `sudo pacman -S wireplumber`   |
+| **brightnessctl**         | Laptop screen brightness                | `sudo pacman -S brightnessctl` |
+| **ddcutil**               | External monitor brightness over DDC/CI | `sudo pacman -S ddcutil`       |
+| **Bibata-Modern-Ice**     | Cursor theme (set in `env.lua`)         | `yay -S bibata-cursor-theme`   |
+| **qt6ct**                 | Qt6 theming (`QT_QPA_PLATFORMTHEME`)    | `sudo pacman -S qt6ct`         |
+
+> **ddcutil permissions:** it needs the `i2c-dev` kernel module and access to the I²C devices. See the [Arch Wiki ddcutil page](https://wiki.archlinux.org/title/Backlight#External_monitors) for the module and `i2c` group setup, then run `ddcutil detect` to find your bus number.
+
+### Optional
+
+| Tool                        | Why                                                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **hyprshutdown**            | Graceful session exit. The exit bind falls back to a plain exit if it is missing                                                                |
+| **hypridle** / **hyprlock** | Idle timeout and screen lock. Not enabled by default: they need their own config files. Uncomment `hypridle` in `autostart.lua` once configured |
 
 ### Personal apps referenced in this config
 
-These are hardcoded in `hyprland.lua` and only make sense if you actually use them — swap them out for your own equivalents otherwise.
+Defined in `modules/programs.lua`. Swap them for your own equivalents.
 
-| App | Used for | Bind |
-|---|---|---|
-| Ghostty | Terminal | `SUPER+T` |
-| Nemo | File manager | `SUPER+F` |
-| Firefox | Browser | `SUPER+B` |
-| Spotify | Music | `SUPER+M` |
-| JetBrains Toolbox (IntelliJ IDEA / CLion) | IDEs, launched via Toolbox shell scripts | `SUPER+J` / `SUPER+C` |
+| App                                      | Used for                 | Bind                  |
+| ---------------------------------------- | ------------------------ | --------------------- |
+| Ghostty                                  | Terminal                 | `SUPER+T`             |
+| Nemo                                     | File manager             | `SUPER+F`             |
+| Firefox                                  | Browser                  | `SUPER+B`             |
+| Spotify                                  | Music                    | `SUPER+M`             |
+| JetBrains Toolbox: IntelliJ IDEA / CLion | IDEs via Toolbox scripts | `SUPER+I` / `SUPER+C` |
+| Neovim (in Ghostty, opens in `/work`)    | Editor                   | `SUPER+V`             |
 
-> 💡 If you don't use JetBrains Toolbox, either remove the `intellij`/`clion` binds or point them at your own install paths (`/home/haithem/.local/share/JetBrains/Toolbox/scripts/...` is specific to my machine).
+> 💡 JetBrains paths are built from `$HOME`, so no username is hardcoded. If you don't use Toolbox, remove those entries from `programs.lua` and their binds in `binds.lua`.
 
 ---
 
 ## 🚀 Installation
 
-1. **Install all prerequisites** from the tables above.
+1. **Install the prerequisites** above.
 
-2. **Copy the configs:**
+2. **Copy the config:**
+
    ```bash
-   mkdir -p ~/.config/hypr
-   cp hyprland.lua ~/.config/hypr/
-   cp hyprpaper.conf ~/.config/hypr/
+   mkdir -p ~/.config/hypr/backgrounds
+   cp -r hyprland.lua hyprpaper.conf modules ~/.config/hypr/
    ```
 
-3. **Update machine-specific values** before launching — see [What to Customize](#-what-to-customize) below. At minimum, fix your monitor names/resolutions and the wallpaper path.
+3. **Add a wallpaper** to `~/.config/hypr/backgrounds/` and point `hyprpaper.conf` at it. `~` works in the path.
 
-4. **Add your wallpaper(s)** to `~/.config/hypr/backgrounds/` (or update the `path` in `hyprpaper.conf` to wherever your wallpapers live).
+4. **Update machine-specific values**: see [What to Customize](#️-what-to-customize). At minimum, fix the monitor names/modes in `modules/monitors.lua`.
 
-5. **Start (or restart) Hyprland.** On login, this config automatically starts:
-   - `waybar` (status bar)
-   - `hyprpaper` (wallpaper)
-   - `hyprpolkitagent` (auth agent)
-   - `swaync` (notifications)
-   - `playerctld` (media player tracking daemon)
-   - Sets the cursor theme to Bibata-Modern-Ice at size 24
-
-6. **Reload after editing** without a full restart:
+5. **Reload and check for errors:**
    ```bash
    hyprctl reload
+   hyprctl configerrors
    ```
 
-> ⚠️ **wpaperd vs hyprpaper conflict:** the autostart block execs both `wpaperd -d` **and** `hyprpaper` — these are two different wallpaper daemons and shouldn't run at the same time. Since `hyprpaper.conf` is provided, remove the `wpaperd -d` line from the autostart block in `hyprland.lua` unless you actually intend to use both.
+On login the config starts: `waybar`, `swaync`, `hyprpolkitagent`, `playerctld`, `hyprpaper`, and two `wl-paste --watch cliphist store` watchers (text and images) that feed clipboard history.
+
+> **One wallpaper daemon only.** `hyprpaper` is the one used here. Don't run `wpaperd` alongside it.
 
 ---
 
 ## 🛠️ What to Customize
 
-Before using this config, go through and update:
-
-| Setting | Location | What to change it to |
-|---|---|---|
-| Monitor names/modes | `hl.monitor({...})` blocks | Run `hyprctl monitors` to get your actual monitor names and supported resolutions/refresh rates |
-| Wallpaper path & monitor names | `hyprpaper.conf` | Your own wallpaper file path and matching monitor names |
-| Keyboard layout | `input.kb_layout = "us,ara"` | Your own layout(s) — this one includes a US/Arabic toggle (`ALT+Shift_L` to switch) |
-| JetBrains paths | `intellij`, `clion` locals | Your own Toolbox script paths, or remove if unused |
-| Device-specific tweaks | `hl.device({ name = "epic-mouse-v1", ... })` and the `rdmctmzt-wireless-2.4g-dongle-keyboard` block | Run `hyprctl devices` to find your own device names, or delete these blocks |
-| Home directory paths | `hyprpaper.conf` wallpaper `path` | Replace `/home/haithem/...` with your own username's path |
+| Setting                               | Location                            | What to change                                                                            |
+| ------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| Monitor names, modes, scale, position | `modules/monitors.lua`              | Run `hyprctl monitors` for your names and supported modes                                 |
+| Workspace pinning                     | `modules/monitors.lua`              | Workspaces 1–5 are on `HDMI-A-1`, 6–10 on `eDP-1`. Edit or delete the loops               |
+| Wallpaper                             | `hyprpaper.conf`                    | Your image path. The empty-`monitor` block covers all displays                            |
+| Keyboard layouts and layout toggle    | `modules/input.lua`                 | `kb_layout = "us,ara"`. Toggle is **Caps Lock** (`grp:caps_toggle`)                       |
+| Apps and paths                        | `modules/programs.lua`              | Your terminal, browser, IDE scripts, neovim working directory                             |
+| External monitor brightness           | `modules/programs.lua` (`apps.ddc`) | `ddcutil detect`, then fix `--bus N` (or use `--model`)                                   |
+| Cursor theme / size                   | `modules/env.lua`                   | Theme name and size                                                                       |
+| Autostart programs                    | `modules/autostart.lua`             | Add or remove startup commands                                                            |
+| Per-device input tweaks               | `modules/input.lua`                 | An example `hl.device({...})` is included, commented out. Use `hyprctl devices` for names |
 
 ---
 
@@ -119,98 +140,107 @@ Before using this config, go through and update:
 
 ### Apps & launchers
 
-| Key | Action |
-|---|---|
-| `SUPER+T` | Open terminal (Ghostty) |
-| `SUPER+F` | Open file manager (Nemo) |
-| `SUPER+B` | Open browser (Firefox) |
-| `SUPER+M` | Open music (Spotify) |
-| `SUPER+J` | Open IntelliJ IDEA |
-| `SUPER+C` | Open CLion |
-| `SUPER+D` | App launcher (rofi drun) |
-| `SUPER+Space` | Run dialog (rofi) |
-| `SUPER+E` | Emoji picker (rofi) |
+| Key             | Action                              |
+| --------------- | ----------------------------------- |
+| `SUPER+T`       | Terminal (Ghostty)                  |
+| `SUPER+F`       | File manager (Nemo)                 |
+| `SUPER+B`       | Browser (Firefox)                   |
+| `SUPER+M`       | Music (Spotify)                     |
+| `SUPER+I`       | IntelliJ IDEA                       |
+| `SUPER+C`       | CLion                               |
+| `SUPER+V`       | Neovim in Ghostty (`/work`)         |
+| `SUPER+D`       | App launcher (rofi drun)            |
+| `SUPER+Space`   | Run dialog (rofi)                   |
+| `SUPER+E`       | Emoji picker (rofi)                 |
 | `SUPER+SHIFT+C` | Clipboard history (cliphist + rofi) |
 
-### Notifications & system
+### Notifications & session
 
-| Key | Action |
-|---|---|
-| `SUPER+N` | Toggle notification center (swaync) |
-| `SUPER+SHIFT+N` | Dismiss notifications |
-| `ALT+Shift_L` | Switch keyboard layout (US ↔ Arabic) |
-| `SUPER+SHIFT+Q` | Shutdown / exit Hyprland |
+| Key                  | Action                               |
+| -------------------- | ------------------------------------ |
+| `SUPER+N`            | Toggle notification center (swaync)  |
+| `SUPER+SHIFT+N`      | Toggle Do Not Disturb                |
+| `Caps Lock`          | Switch keyboard layout (US ↔ Arabic) |
+| `SUPER+SHIFT+Escape` | Exit Hyprland                        |
 
 ### Screenshots
 
-| Key | Action |
-|---|---|
-| `SUPER+S` | Screenshot a selected region |
-| `SUPER+SHIFT+S` | Screenshot the active window |
-| `SUPER+SHIFT+Space` | Screenshot the monitor under the cursor |
+| Key                 | Action                   |
+| ------------------- | ------------------------ |
+| `SUPER+S`           | Selected region          |
+| `SUPER+SHIFT+S`     | Active window            |
+| `SUPER+SHIFT+Space` | Monitor under the cursor |
 
 ### Windows
 
-| Key | Action |
-|---|---|
-| `SUPER+Q` | Close active window |
-| `SUPER+P` | Toggle pseudotiling |
-| `SUPER+SHIFT+T` | Toggle floating |
-| `SUPER+SHIFT+F` | Toggle fullscreen (maximized) |
-| `SUPER + ←/→/↑/↓` | Move focus between windows |
-| `SUPER+SHIFT + ←/→/↑/↓` | Move the active window |
-| `SUPER + mouse drag (LMB)` | Move a window |
-| `SUPER + mouse drag (RMB)` | Resize a window |
+| Key                                  | Action                                                           |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `SUPER+Q`                            | Close active window                                              |
+| `SUPER+P`                            | Toggle pseudotiling                                              |
+| `SUPER+G`                            | Toggle split direction (dwindle)                                 |
+| `SUPER+SHIFT+T`                      | Toggle floating                                                  |
+| `SUPER+SHIFT+F`                      | Toggle maximize                                                  |
+| `SUPER+Return`                       | Toggle fullscreen                                                |
+| `SUPER + ←/→/↑/↓` or `H/L/K/J`       | Move focus                                                       |
+| `SUPER+SHIFT + ←/→/↑/↓` or `H/L/K/J` | Move the active window                                           |
+| `SUPER+R`                            | Enter resize mode (arrows or `H/L/K/J`, `Esc`/`Return` to leave) |
+| `SUPER + LMB drag`                   | Move a window                                                    |
+| `SUPER + RMB drag`                   | Resize a window                                                  |
 
 ### Workspaces
 
-| Key | Action |
-|---|---|
-| `SUPER + [0–9]` | Switch to workspace 1–10 |
-| `SUPER+SHIFT + [0–9]` | Move active window to workspace 1–10 |
-| `SUPER + scroll up/down` | Cycle through workspaces |
-| 3-finger horizontal swipe (touchpad) | Switch workspaces |
+| Key                       | Action                               |
+| ------------------------- | ------------------------------------ |
+| `SUPER + [1–0]`           | Switch to workspace 1–10             |
+| `SUPER+SHIFT + [1–0]`     | Move active window to workspace 1–10 |
+| `SUPER + scroll`          | Cycle through workspaces             |
+| 3-finger horizontal swipe | Switch workspaces (touchpad)         |
 
 ### Media & brightness
 
-| Key | Action |
-|---|---|
-| Volume Up / Down / Mute | Adjust or mute system volume |
-| Mic Mute | Mute microphone |
-| Brightness Up / Down | Adjust screen brightness |
-| `Ctrl+↑` / `Ctrl+↓` | Adjust screen brightness via keyboard |
-| Media Next / Prev / Play-Pause | Control media playback |
+| Key                            | Action                                |
+| ------------------------------ | ------------------------------------- |
+| Volume Up / Down               | Adjust volume (hold to repeat)        |
+| Mute / Mic Mute                | Toggle mute                           |
+| Brightness Up / Down           | Laptop screen brightness              |
+| `SUPER+ALT+↑/↓`                | Laptop screen brightness (keyboard)   |
+| `SUPER+CTRL+↑/↓`               | External monitor brightness (ddcutil) |
+| Media Next / Prev / Play-Pause | Control playback                      |
 
 ---
 
 ## 🎨 Look & Feel Summary
 
-| Setting | Value |
-|---|---|
-| Gaps | 5px inner, 10px outer |
-| Border size | 3px |
-| Active border | Gradient — cyan → green, 45° angle |
-| Rounding | 10px |
-| Shadows | Enabled |
-| Blur | Disabled |
-| Layout | `dwindle` (with split preservation) |
-| Cursor theme | Bibata-Modern-Ice, size 24 |
-| Wallpaper fit | Cover |
+| Setting       | Value                                  |
+| ------------- | -------------------------------------- |
+| Gaps          | 5px inner, 10px outer                  |
+| Border size   | 3px                                    |
+| Active border | Gradient: cyan → green, 45°            |
+| Rounding      | 10px                                   |
+| Shadows       | Enabled                                |
+| Blur          | Disabled                               |
+| Layout        | `dwindle` (split preserved)            |
+| Cursor        | Bibata-Modern-Ice, size 24             |
+| Wallpaper     | One image on all monitors, `cover` fit |
 
 ---
 
 ## 🩺 Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| `hyprland.lua` not recognized / config doesn't load | Your Hyprland build may not support Lua configs yet — check the [Lua config wiki page](https://wiki.hypr.land/Configuring/Start/) and Hyprland version |
-| Wallpaper doesn't show | Confirm the file exists at the path in `hyprpaper.conf`, and monitor names match `hyprctl monitors` output |
-| Both a static and animated/default wallpaper appear | `wpaperd` and `hyprpaper` are both running — stop one (see the warning above) |
-| Cursor doesn't change | Bibata-Modern-Ice isn't installed — install it or change the theme name in the autostart line |
-| Screenshot binds do nothing | `hyprshot` isn't installed |
-| Clipboard history bind does nothing | `cliphist` and/or `wl-clipboard` aren't installed, or clipboard history isn't running |
-| Keyboard layout switch doesn't work | Confirm both `us` and `ara` layouts are available on your system |
-| JetBrains binds fail | Toolbox scripts don't exist at the hardcoded path — install JetBrains Toolbox or update/remove the binds |
+| Problem                                 | Fix                                                                                                                                                              |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Something in the config isn't working   | Run `hyprctl configerrors`. An error in one module doesn't stop the others                                                                                       |
+| `module 'modules.xxx' not found`        | The file name in `modules/` must match the `require("modules.xxx")` line exactly                                                                                 |
+| Config doesn't load at all              | Lua configs need Hyprland 0.55+. Check `hyprctl version`                                                                                                         |
+| Wallpaper doesn't show                  | Check the image exists at the path in `hyprpaper.conf` and that `hyprpaper` is running. Make sure `wpaperd` is not                                               |
+| Cursor doesn't change                   | Install Bibata-Modern-Ice or change the theme name in `modules/env.lua`. As a fallback, add `hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")` to autostart |
+| Screenshot binds do nothing             | `hyprshot` isn't installed                                                                                                                                       |
+| Clipboard history is empty              | Install `cliphist` and `wl-clipboard`, and make sure the two `wl-paste --watch` lines in `autostart.lua` are running                                             |
+| Layout switch doesn't work              | Confirm `us` and `ara` are available. The toggle is Caps Lock, set in `modules/input.lua`                                                                        |
+| Binds stop working in the Arabic layout | Make sure `resolve_binds_by_sym` is not enabled in `modules/input.lua`                                                                                           |
+| External brightness keys do nothing     | Run `ddcutil detect`, fix `apps.ddc` in `programs.lua`, and check I²C permissions                                                                                |
+| JetBrains binds fail                    | Install Toolbox or update/remove the entries in `programs.lua`                                                                                                   |
+| Rofi emoji or calc mode is empty        | Install `rofi-emoji` / `rofi-calc`                                                                                                                               |
 
 ---
 
