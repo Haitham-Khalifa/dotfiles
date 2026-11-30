@@ -13,20 +13,25 @@ return {
 	clion = home .. "/.local/share/JetBrains/Toolbox/scripts/clion",
 	nvim = "ghostty --working-directory=/work -e nvim",
 
-	-- rofi
-	launcher = "rofi -show drun -show-icons",
+	-- rofi (icons, font, theme and terminal are set in ~/.config/rofi/config.rasi)
+	launcher = "rofi -show drun",
 	runner = "rofi -show run",
-	calc = "rofi -show calc -modi calc -no-show-match -no-sort",
-	emoji = "rofi -modi emoji -show emoji",
-	clipboard = "cliphist list | rofi -dmenu | cliphist decode | wl-copy",
+	calc = "rofi -show calc -modi calc -no-show-match -no-sort", -- needs rofi-calc
+	emoji = "rofi -modi emoji -show emoji", -- needs rofi-emoji
+	-- clipboard history picker; `bash` so it works even without the executable bit
+	clipboard = "bash " .. home .. "/.config/rofi/scripts/clipboard.sh",
 
 	-- notifications
 	notif_toggle = "swaync-client -t -sw",
 	notif_dnd = "swaync-client -d -sw",
 
-	-- external monitor brightness (DDC/CI).
-	-- Bus numbers can change between boots. Run `ddcutil detect` and, if you
-	-- prefer, replace "--bus 3" with e.g. "--model P2718EC" (use the exact name it prints).
+	-- External monitor brightness (DDC/CI). This script lives in the Waybar config:
+	-- it talks to the monitor AND refreshes the Waybar brightness module.
+	-- Set the ddcutil bus/model inside the script itself (DDC_ARGS at the top).
+	ext_brightness = home .. "/.config/waybar/custom_modules/brightness/external-brightness.sh",
+	-- Plain ddcutil command, for custom binds or an older binds.lua that still uses
+	-- apps.ddc. The brightness keys use ext_brightness above (it also refreshes
+	-- Waybar). Keep the monitor here in sync with DDC_ARGS in that script.
 	ddc = "ddcutil --model P2718EC --noverify",
 
 	-- session

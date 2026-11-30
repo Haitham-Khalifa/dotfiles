@@ -7,12 +7,14 @@ hl.config({
 		kb_variant = "",
 		kb_model = "",
 
-		-- Layout switching is handled by XKB, so no Hyprland bind is needed and
-		-- Alt+Shift stays free for IntelliJ / CLion shortcuts.
-		--   grp:caps_toggle      -> Caps Lock key switches layout (Caps Lock itself is gone)
-		--   grp:alt_shift_toggle -> your old Alt+Shift habit (also triggers inside IntelliJ chords)
-		kb_options = "grp:caps_toggle",
-		-- kb_options = "caps:none,grp:alt_shift_toggle",
+		-- Layout switching is handled by XKB (no Hyprland bind needed).
+		-- Alt+Shift switches layout, and Caps Lock works as a normal Caps Lock.
+		-- Note: Alt+Shift also toggles the layout when pressed as part of an app
+		-- shortcut (for example Alt+Shift+Up in IntelliJ).
+		kb_options = "grp:alt_shift_toggle",
+		-- Other choices:
+		--   "grp:caps_toggle"                  Caps Lock key switches layout instead
+		--   "caps:none,grp:alt_shift_toggle"   Alt+Shift, and Caps Lock disabled
 
 		numlock_by_default = false,
 
@@ -39,5 +41,5 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 --
 -- hl.device({
 --   name = "rdmctmzt-wireless-2.4g-dongle-keyboard",
---   kb_options = "grp:caps_toggle",
+--   kb_options = "grp:alt_shift_toggle",
 -- })

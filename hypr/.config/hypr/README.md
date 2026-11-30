@@ -160,7 +160,7 @@ On login the config starts: `waybar`, `swaync`, `hyprpolkitagent`, `playerctld`,
 | -------------------- | ------------------------------------ |
 | `SUPER+N`            | Toggle notification center (swaync)  |
 | `SUPER+SHIFT+N`      | Toggle Do Not Disturb                |
-| `Caps Lock`          | Switch keyboard layout (US ↔ Arabic) |
+| `ALT+SHIFT`          | Switch keyboard layout (US ↔ Arabic) |
 | `SUPER+SHIFT+Escape` | Exit Hyprland                        |
 
 ### Screenshots

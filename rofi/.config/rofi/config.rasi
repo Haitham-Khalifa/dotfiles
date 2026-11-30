@@ -1,0 +1,32 @@
+/* ~/.config/rofi/config.rasi
+ * Docs: man rofi, man rofi-theme. Full option list: `rofi -dump-config`.
+ *
+ * rofi only reads this file. The old rofi.conf was never loaded, so its font
+ * setting lives here now.
+ */
+
+configuration {
+    modes: "drun,run,window";
+    font: "JetBrainsMono Nerd Font Propo 12";
+
+    show-icons: true;
+    terminal: "ghostty";
+    drun-display-format: "{name}";
+
+    /* Optional extras:
+    icon-theme: "Papirus";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    case-smart: true;
+    */
+
+    filebrowser {
+        directories-first: true;
+        sorting-method:    "name";
+    }
+}
+
+/* Resolved by name from ~/.config/rofi/themes or ~/.local/share/rofi/themes,
+ * so no hardcoded /home/<user> path. */
+@theme "spotlight-dark"
