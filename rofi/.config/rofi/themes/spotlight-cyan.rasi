@@ -1,0 +1,151 @@
+/*******************************************************************************
+ * spotlight-cyan: Spotlight-style launcher with a mode tab bar
+ *
+ * Layout is based on the "spotlight-dark" theme from lr-tech/rofi-themes-collection;
+ * colors match the Waybar theme (zinc greys + cyan accent).
+ *
+ *   +------------------------------------------+
+ *   | [mode icon] Apps   Search...             |   input bar (shows current mode)
+ *   | [ Apps ]  [ Run ]  [ Windows ]           |   mode tabs (active one is cyan)
+ *   |  (icon) Firefox                          |
+ *   |  (icon) Ghostty                          |   results
+ *   +------------------------------------------+
+ *
+ * Mode names/icons come from display-<mode> in config.rasi.
+ * Switch modes: Shift+Left / Shift+Right (or Ctrl+Tab), or click a tab.
+ ******************************************************************************/
+
+* {
+    /* palette (same as Waybar) */
+    bg-0:      #18181b;
+    bg-1:      #27272a;
+    bg-2:      #3f3f46;
+    fg-0:      #ffffff;
+    fg-1:      #a1a1aa;
+    fg-2:      #71717a;
+    accent:    #75f1fa;
+    accent-bg: #75f1fa26;
+    alert:     #e35149;
+
+    font: "JetBrainsMono Nerd Font Propo 12";
+
+    background-color: transparent;
+    text-color:       @fg-0;
+
+    margin:  0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    location:         center;
+    anchor:           center;
+    y-offset:         -80px;
+    width:            640px;
+    background-color: #18181bf2;
+    border:           2px;
+    border-color:     @bg-2;
+    border-radius:    16px;
+}
+
+mainbox {
+    padding:  14px;
+    spacing:  10px;
+    children: [ inputbar, mode-switcher, message, listview ];
+}
+
+/* ---- Input bar: mode icon + name (prompt) and the search entry ---------- */
+inputbar {
+    padding:          12px 14px;
+    spacing:          12px;
+    background-color: @bg-1;
+    border-radius:    10px;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color:     @accent;
+    vertical-align: 0.5;
+}
+
+entry {
+    vertical-align:    0.5;
+    placeholder:       "Search...";
+    placeholder-color: @fg-2;
+    cursor-color:      @accent;
+}
+
+/* ---- Mode tabs ----------------------------------------------------------- */
+mode-switcher {
+    spacing: 8px;
+}
+
+button {
+    padding:          9px 12px;
+    background-color: @bg-1;
+    text-color:       @fg-1;
+    border-radius:    10px;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+    cursor:           pointer;
+}
+
+button selected, button selected.normal {
+    background-color: @accent;
+    text-color:       @bg-0;
+}
+
+/* ---- Message line (used e.g. by the clipboard picker) -------------------- */
+message {
+    padding:          8px 12px;
+    background-color: @bg-1;
+    border-radius:    10px;
+}
+
+textbox {
+    text-color: @fg-1;
+}
+
+/* ---- Results -------------------------------------------------------------- */
+listview {
+    lines:        8;
+    columns:      1;
+    spacing:      4px;
+    dynamic:      true;
+    fixed-height: false;
+    scrollbar:    false;
+    cycle:        true;
+}
+
+element {
+    padding:          8px 12px;
+    spacing:          14px;
+    border-radius:    10px;
+    background-color: transparent;
+    text-color:       @fg-0;
+}
+
+element selected.normal {
+    background-color: @accent-bg;
+    text-color:       @accent;
+}
+
+/* window mode: active / urgent windows */
+element normal.active, element alternate.active {
+    text-color: @accent;
+}
+
+element normal.urgent, element alternate.urgent {
+    text-color: @alert;
+}
+
+element-icon {
+    size:           1.8em;
+    vertical-align: 0.5;
+}
+
+element-text {
+    text-color:     inherit;
+    vertical-align: 0.5;
+    highlight:      bold;
+}

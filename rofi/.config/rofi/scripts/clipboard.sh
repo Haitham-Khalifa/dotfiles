@@ -25,7 +25,7 @@ fi
 
 # --display-columns 2 hides cliphist's numeric id; rofi still returns the full
 # line, which `cliphist decode` / `cliphist delete` need.
-choice=$(printf '%s\n' "$history" | rofi -dmenu -i -p "Clipboard" \
+choice=$(printf '%s\n' "$history" | rofi -dmenu -i -p "  Clipboard" \
            -display-columns 2 \
            -mesg "Enter: copy    Alt+d: delete entry" \
            -kb-custom-1 "Alt+d")

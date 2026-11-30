@@ -1,20 +1,34 @@
 /* ~/.config/rofi/config.rasi
  * Docs: man rofi, man rofi-theme. Full option list: `rofi -dump-config`.
  *
- * rofi only reads this file. The old rofi.conf was never loaded, so its font
- * setting lives here now.
+ * The font, colors and layout live in the theme (themes/spotlight-cyan.rasi).
+ * The old rofi.conf was never read by rofi and has been removed.
  */
 
 configuration {
+    /* Modes you can cycle through with Shift+Left / Shift+Right.
+       Emoji is NOT here on purpose: it opens as its own grid window (Super+E,
+       see themes/emoji-grid.rasi), because a grid and a list can't share one theme. */
     modes: "drun,run,window";
-    font: "JetBrainsMono Nerd Font Propo 12";
 
     show-icons: true;
+    icon-theme: "Papirus-Dark";      /* sudo pacman -S papirus-icon-theme */
     terminal: "ghostty";
     drun-display-format: "{name}";
 
-    /* Optional extras:
-    icon-theme: "Papirus";
+    /* Mode names. The glyph is the mode ICON: it appears on the tab bar and at
+       the start of the input bar, so you always see which mode you are in.
+       (display-emoji is used by the emoji grid window.) */
+    display-drun:   "  Apps";
+    display-run:    "  Run";
+    display-window: "  Windows";
+    display-emoji:  "  Emoji";
+
+    /* Optional calculator mode (needs rofi-calc): add "calc" to modes above, then
+    display-calc:   "  Calc";
+    */
+
+    /* Optional fuzzy matching:
     matching: "fuzzy";
     sort: true;
     sorting-method: "fzf";
@@ -27,6 +41,7 @@ configuration {
     }
 }
 
-/* Resolved by name from ~/.config/rofi/themes or ~/.local/share/rofi/themes,
- * so no hardcoded /home/<user> path. */
-@theme "spotlight-dark"
+/* Path is relative to this file, so the theme must be at
+   ~/.config/rofi/themes/spotlight-cyan.rasi. If rofi shows "Failed to open theme",
+   that file is missing: check with  ls ~/.config/rofi/themes/ */
+@theme "~/.config/rofi/themes/spotlight-cyan.rasi"

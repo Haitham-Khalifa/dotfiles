@@ -36,14 +36,16 @@ Install these **before** applying the config.
 
 ### Core
 
-| Tool                           | Why it's needed                                                | Install (Arch)                                                              |
-| ------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **Hyprland**                   | The compositor itself                                          | `sudo pacman -S hyprland`                                                   |
-| **hyprpaper**                  | Wallpaper daemon                                               | `sudo pacman -S hyprpaper`                                                  |
-| **waybar**                     | Status bar, started on login                                   | `sudo pacman -S waybar` (see the separate Waybar README)                    |
-| **rofi**                       | Launcher, run dialog, calculator, emoji picker, clipboard menu | `sudo pacman -S rofi`                                                       |
-| **rofi-emoji** / **rofi-calc** | Rofi plugins for the emoji picker and calculator modes         | `pacman -S rofi-emoji rofi-calc` (or via an AUR helper if not in the repos) |
-| **hyprpolkitagent**            | Polkit authentication agent                                    | `sudo pacman -S hyprpolkitagent`                                            |
+| Tool                                            | Why it's needed                                                                          | Install (Arch)                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Hyprland**                                    | The compositor itself                                                                    | `sudo pacman -S hyprland`                                |
+| **hyprpaper**                                   | Wallpaper daemon                                                                         | `sudo pacman -S hyprpaper`                               |
+| **waybar**                                      | Status bar, started on login                                                             | `sudo pacman -S waybar` (see the separate Waybar README) |
+| **rofi**                                        | Launcher, run dialog, calculator, emoji picker, clipboard menu                           | `sudo pacman -S rofi`                                    |
+| **rofi-emoji**, **wtype**, **noto-fonts-emoji** | Emoji picker mode, typing the emoji into the focused window (Wayland), and an emoji font | `sudo pacman -S rofi-emoji wtype noto-fonts-emoji`       |
+| **papirus-icon-theme**                          | App icons in the rofi launcher                                                           | `sudo pacman -S papirus-icon-theme`                      |
+| **rofi-calc** (optional)                        | Calculator mode (defined in `programs.lua`, not bound by default)                        | `yay -S rofi-calc`                                       |
+| **hyprpolkitagent**                             | Polkit authentication agent                                                              | `sudo pacman -S hyprpolkitagent`                         |
 
 ### Notifications, clipboard & media
 
@@ -120,17 +122,17 @@ On login the config starts: `waybar`, `swaync`, `hyprpolkitagent`, `playerctld`,
 
 ## 🛠️ What to Customize
 
-| Setting                               | Location                            | What to change                                                                            |
-| ------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| Monitor names, modes, scale, position | `modules/monitors.lua`              | Run `hyprctl monitors` for your names and supported modes                                 |
-| Workspace pinning                     | `modules/monitors.lua`              | Workspaces 1–5 are on `HDMI-A-1`, 6–10 on `eDP-1`. Edit or delete the loops               |
-| Wallpaper                             | `hyprpaper.conf`                    | Your image path. The empty-`monitor` block covers all displays                            |
-| Keyboard layouts and layout toggle    | `modules/input.lua`                 | `kb_layout = "us,ara"`. Toggle is **Caps Lock** (`grp:caps_toggle`)                       |
-| Apps and paths                        | `modules/programs.lua`              | Your terminal, browser, IDE scripts, neovim working directory                             |
-| External monitor brightness           | `modules/programs.lua` (`apps.ddc`) | `ddcutil detect`, then fix `--bus N` (or use `--model`)                                   |
-| Cursor theme / size                   | `modules/env.lua`                   | Theme name and size                                                                       |
-| Autostart programs                    | `modules/autostart.lua`             | Add or remove startup commands                                                            |
-| Per-device input tweaks               | `modules/input.lua`                 | An example `hl.device({...})` is included, commented out. Use `hyprctl devices` for names |
+| Setting                               | Location                                                                         | What to change                                                                                                                                                                                                                   |
+| ------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Monitor names, modes, scale, position | `modules/monitors.lua`                                                           | Run `hyprctl monitors` for your names and supported modes                                                                                                                                                                        |
+| Workspace pinning                     | `modules/monitors.lua`                                                           | Workspaces 1–5 are on `HDMI-A-1`, 6–10 on `eDP-1`. Edit or delete the loops                                                                                                                                                      |
+| Wallpaper                             | `hyprpaper.conf`                                                                 | Your image path. The empty-`monitor` block covers all displays                                                                                                                                                                   |
+| Keyboard layouts and layout toggle    | `modules/input.lua`                                                              | `kb_layout = "us,ara"`. Toggle is **Alt+Shift** (`grp:alt_shift_toggle`); Caps Lock works normally                                                                                                                               |
+| Apps and paths                        | `modules/programs.lua`                                                           | Your terminal, browser, IDE scripts, neovim working directory                                                                                                                                                                    |
+| External monitor brightness           | `~/.config/waybar/custom_modules/brightness/external-brightness.sh` (`DDC_ARGS`) | `ddcutil detect`, then fix `--bus N` (or use `--model`). The Hyprland keys call this script, which also refreshes the Waybar module. (`apps.ddc` in `programs.lua` is a plain ddcutil command for custom binds; keep it in sync) |
+| Cursor theme / size                   | `modules/env.lua`                                                                | Theme name and size                                                                                                                                                                                                              |
+| Autostart programs                    | `modules/autostart.lua`                                                          | Add or remove startup commands                                                                                                                                                                                                   |
+| Per-device input tweaks               | `modules/input.lua`                                                              | An example `hl.device({...})` is included, commented out. Use `hyprctl devices` for names                                                                                                                                        |
 
 ---
 
@@ -140,19 +142,20 @@ On login the config starts: `waybar`, `swaync`, `hyprpolkitagent`, `playerctld`,
 
 ### Apps & launchers
 
-| Key             | Action                              |
-| --------------- | ----------------------------------- |
-| `SUPER+T`       | Terminal (Ghostty)                  |
-| `SUPER+F`       | File manager (Nemo)                 |
-| `SUPER+B`       | Browser (Firefox)                   |
-| `SUPER+M`       | Music (Spotify)                     |
-| `SUPER+I`       | IntelliJ IDEA                       |
-| `SUPER+C`       | CLion                               |
-| `SUPER+V`       | Neovim in Ghostty (`/work`)         |
-| `SUPER+D`       | App launcher (rofi drun)            |
-| `SUPER+Space`   | Run dialog (rofi)                   |
-| `SUPER+E`       | Emoji picker (rofi)                 |
-| `SUPER+SHIFT+C` | Clipboard history (cliphist + rofi) |
+| Key             | Action                                                                        |
+| --------------- | ----------------------------------------------------------------------------- |
+| `SUPER+T`       | Terminal (Ghostty)                                                            |
+| `SUPER+F`       | File manager (Nemo)                                                           |
+| `SUPER+B`       | Browser (Firefox)                                                             |
+| `SUPER+M`       | Music (Spotify)                                                               |
+| `SUPER+I`       | IntelliJ IDEA                                                                 |
+| `SUPER+C`       | CLion                                                                         |
+| `SUPER+V`       | Neovim in Ghostty (`/work`)                                                   |
+| `SUPER+D`       | App launcher (rofi drun)                                                      |
+| `SUPER+Space`   | Run dialog (rofi)                                                             |
+| `SUPER+W`       | Window switcher (rofi)                                                        |
+| `SUPER+E`       | Emoji picker (grid, rofi)                                                     |
+| `SUPER+SHIFT+C` | Clipboard history (cliphist + rofi): `Enter` copies, `Alt+d` deletes an entry |
 
 ### Notifications & session
 
@@ -160,7 +163,7 @@ On login the config starts: `waybar`, `swaync`, `hyprpolkitagent`, `playerctld`,
 | -------------------- | ------------------------------------ |
 | `SUPER+N`            | Toggle notification center (swaync)  |
 | `SUPER+SHIFT+N`      | Toggle Do Not Disturb                |
-| `ALT+SHIFT`          | Switch keyboard layout (US ↔ Arabic) |
+| `Alt+Shift`          | Switch keyboard layout (US ↔ Arabic) |
 | `SUPER+SHIFT+Escape` | Exit Hyprland                        |
 
 ### Screenshots
@@ -198,14 +201,14 @@ On login the config starts: `waybar`, `swaync`, `hyprpolkitagent`, `playerctld`,
 
 ### Media & brightness
 
-| Key                            | Action                                |
-| ------------------------------ | ------------------------------------- |
-| Volume Up / Down               | Adjust volume (hold to repeat)        |
-| Mute / Mic Mute                | Toggle mute                           |
-| Brightness Up / Down           | Laptop screen brightness              |
-| `SUPER+ALT+↑/↓`                | Laptop screen brightness (keyboard)   |
-| `SUPER+CTRL+↑/↓`               | External monitor brightness (ddcutil) |
-| Media Next / Prev / Play-Pause | Control playback                      |
+| Key                            | Action                                                       |
+| ------------------------------ | ------------------------------------------------------------ |
+| Volume Up / Down               | Adjust volume (hold to repeat)                               |
+| Mute / Mic Mute                | Toggle mute                                                  |
+| Brightness Up / Down           | Laptop screen brightness                                     |
+| `SUPER+ALT+↑/↓`                | Laptop screen brightness (keyboard)                          |
+| `SUPER+CTRL+↑/↓`               | External monitor brightness (ddcutil, via the Waybar script) |
+| Media Next / Prev / Play-Pause | Control playback                                             |
 
 ---
 
@@ -227,20 +230,20 @@ On login the config starts: `waybar`, `swaync`, `hyprpolkitagent`, `playerctld`,
 
 ## 🩺 Troubleshooting
 
-| Problem                                 | Fix                                                                                                                                                              |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Something in the config isn't working   | Run `hyprctl configerrors`. An error in one module doesn't stop the others                                                                                       |
-| `module 'modules.xxx' not found`        | The file name in `modules/` must match the `require("modules.xxx")` line exactly                                                                                 |
-| Config doesn't load at all              | Lua configs need Hyprland 0.55+. Check `hyprctl version`                                                                                                         |
-| Wallpaper doesn't show                  | Check the image exists at the path in `hyprpaper.conf` and that `hyprpaper` is running. Make sure `wpaperd` is not                                               |
-| Cursor doesn't change                   | Install Bibata-Modern-Ice or change the theme name in `modules/env.lua`. As a fallback, add `hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")` to autostart |
-| Screenshot binds do nothing             | `hyprshot` isn't installed                                                                                                                                       |
-| Clipboard history is empty              | Install `cliphist` and `wl-clipboard`, and make sure the two `wl-paste --watch` lines in `autostart.lua` are running                                             |
-| Layout switch doesn't work              | Confirm `us` and `ara` are available. The toggle is Caps Lock, set in `modules/input.lua`                                                                        |
-| Binds stop working in the Arabic layout | Make sure `resolve_binds_by_sym` is not enabled in `modules/input.lua`                                                                                           |
-| External brightness keys do nothing     | Run `ddcutil detect`, fix `apps.ddc` in `programs.lua`, and check I²C permissions                                                                                |
-| JetBrains binds fail                    | Install Toolbox or update/remove the entries in `programs.lua`                                                                                                   |
-| Rofi emoji or calc mode is empty        | Install `rofi-emoji` / `rofi-calc`                                                                                                                               |
+| Problem                                 | Fix                                                                                                                                                                                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Something in the config isn't working   | Run `hyprctl configerrors`. An error in one module doesn't stop the others                                                                                                                                                                              |
+| `module 'modules.xxx' not found`        | The file name in `modules/` must match the `require("modules.xxx")` line exactly                                                                                                                                                                        |
+| Config doesn't load at all              | Lua configs need Hyprland 0.55+. Check `hyprctl version`                                                                                                                                                                                                |
+| Wallpaper doesn't show                  | Check the image exists at the path in `hyprpaper.conf` and that `hyprpaper` is running. Make sure `wpaperd` is not                                                                                                                                      |
+| Cursor doesn't change                   | Install Bibata-Modern-Ice or change the theme name in `modules/env.lua`. As a fallback, add `hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")` to autostart                                                                                        |
+| Screenshot binds do nothing             | `hyprshot` isn't installed                                                                                                                                                                                                                              |
+| Clipboard history is empty              | Install `cliphist` and `wl-clipboard`. The `wl-paste --watch` lines in `autostart.lua` only run **at login**, so `hyprctl reload` does not start them: log out and back in, or start them by hand (see the Rofi README). Check with `pgrep -a wl-paste` |
+| Layout switch doesn't work              | Confirm `us` and `ara` are available. The toggle is Alt+Shift, set in `modules/input.lua`                                                                                                                                                               |
+| Binds stop working in the Arabic layout | Make sure `resolve_binds_by_sym` is not enabled in `modules/input.lua`                                                                                                                                                                                  |
+| External brightness keys do nothing     | Run `ddcutil detect`, fix `DDC_ARGS` in the Waybar `external-brightness.sh` script, and check I²C permissions. The Waybar config must be installed too, since the binds call its script                                                                 |
+| JetBrains binds fail                    | Install Toolbox or update/remove the entries in `programs.lua`                                                                                                                                                                                          |
+| Rofi says `Mode emoji is not found`     | Install `rofi-emoji` (and `rofi-calc` for the calculator). See the Rofi README                                                                                                                                                                          |
 
 ---
 

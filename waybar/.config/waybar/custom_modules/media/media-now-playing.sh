@@ -3,7 +3,7 @@
 # the output is empty (module hidden) when no player is running.
 # Requires: playerctl, zscroll (AUR)
 
-exec zscroll -l 20 \
+exec zscroll -l 30 \
     --delay 0.3 \
     --scroll-padding " | " \
     --match-command "playerctl status 2>/dev/null" \

@@ -1,0 +1,39 @@
+/*******************************************************************************
+ * emoji-grid: the spotlight-cyan look, but results are a grid.
+ *
+ * Used by the Super+E bind (see `emoji` in the Hyprland programs.lua):
+ *   rofi -modi emoji -show emoji -emoji-format '{emoji}' -theme emoji-grid
+ *
+ * Navigate with the arrow keys, type to search by name or keyword
+ * (@group or #subgroup narrow it down), Enter picks.
+ ******************************************************************************/
+
+/* Load the base theme first (looked up next to this file), then override. */
+@import "spotlight-cyan"
+
+window {
+    width: 720px;
+}
+
+listview {
+    columns:       9;
+    lines:         6;
+    fixed-columns: true;
+    spacing:       6px;
+}
+
+element {
+    orientation:   vertical;
+    padding:       12px 4px;
+    border-radius: 12px;
+}
+
+/* emoji entries have no icon image */
+element-icon {
+    enabled: false;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    font:             "JetBrainsMono Nerd Font Propo 22";
+}

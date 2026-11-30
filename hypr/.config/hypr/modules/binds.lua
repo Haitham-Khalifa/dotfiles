@@ -23,6 +23,7 @@ local launch = {
 	{ mod .. " + V", apps.nvim },
 	{ mod .. " + D", apps.launcher },
 	{ mod .. " + SPACE", apps.runner },
+	{ mod .. " + W", apps.windows },
 	{ mod .. " + E", apps.emoji },
 	{ mod2 .. " + C", apps.clipboard },
 	{ mod .. " + N", apps.notif_toggle },
@@ -127,9 +128,10 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), held)
 hl.bind("SUPER + ALT + up", hl.dsp.exec_cmd("brightnessctl set 5%+"), held)
 hl.bind("SUPER + ALT + down", hl.dsp.exec_cmd("brightnessctl set 5%-"), held)
 
--- External monitor brightness (DDC/CI, see apps.ddc in programs.lua)
-hl.bind("SUPER + CTRL + up", hl.dsp.exec_cmd(apps.ddc .. " setvcp 10 + 10"), held)
-hl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd(apps.ddc .. " setvcp 10 - 10"), held)
+-- External monitor brightness (DDC/CI). The script also refreshes the Waybar
+-- module, and drops key repeats while a ddcutil call is still running.
+hl.bind("SUPER + CTRL + up", hl.dsp.exec_cmd(apps.ext_brightness .. " up"), held)
+hl.bind("SUPER + CTRL + down", hl.dsp.exec_cmd(apps.ext_brightness .. " down"), held)
 
 -- Players (requires playerctl)
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), once)
