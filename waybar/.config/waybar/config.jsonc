@@ -124,14 +124,14 @@
     "on-click": "pavucontrol",
     "max-volume": 150,
   },
-  "pulseaudio/slider": {
+  /* "pulseaudio/slider": {
     "min": 0,
     "max": 150,
     "orientation": "horizontal",
-  },
+  },*/
   "group/volume": {
     "orientation": "horizontal",
-    "modules": ["pulseaudio", "pulseaudio/slider"],
+    "modules": ["pulseaudio" /*, "pulseaudio/slider"*/],
   },
 
   // ---- Right: system ----

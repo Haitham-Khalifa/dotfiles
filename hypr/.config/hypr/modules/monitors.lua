@@ -11,8 +11,8 @@ hl.monitor({
 hl.monitor({
 	output = "eDP-1",
 	mode = "1920x1080@120.03Hz",
-	position = "2560x0",
-	scale = "1.20",
+	position = "2560x250",
+	scale = "1.00",
 })
 
 -- Fallback for any other display (projector, TV, ...)

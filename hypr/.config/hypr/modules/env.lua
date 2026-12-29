@@ -9,3 +9,9 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
 --   hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")
 
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+
+-- Fixes blank/grey Swing/AWT windows
+hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")
+
+-- Font smoothing (+ scaling if needed). Keep this as ONE line/string.
+hl.env("_JAVA_OPTIONS", "-Dawt.useSystemAAFontSettings=on -Dswing.aatext=true")
