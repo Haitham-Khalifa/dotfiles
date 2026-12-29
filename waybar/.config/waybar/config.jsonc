@@ -5,13 +5,8 @@
   "reload_style_on_change": true,
 
   // ---- Layout ----
-  "modules-left": [
-    "hyprland/workspaces",
-    "hyprland/language",
-    "hyprland/window",
-    "group/media",
-  ],
-  "modules-center": ["clock", "custom/notification"],
+  "modules-left": ["hyprland/workspaces", "hyprland/language", "group/media"],
+  "modules-center": ["clock", "custom/notification", "hyprland/window"],
   "modules-right": [
     "hyprland/submap",
     "custom/brightness-external",
